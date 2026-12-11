@@ -1,12 +1,9 @@
+import 'package:booknest_exam/constants/image_constants.dart';
+import 'package:booknest_exam/controllers/auth_controller.dart';
 import 'package:booknest_exam/views/signup_screens.dart';
 import 'package:flutter/material.dart';
-
-void main() {
-  runApp(const MaterialApp(
-    debugShowCheckedModeBanner: false,
-    home: LoginScreen(),
-  ));
-}
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get/get.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -16,145 +13,126 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  static const purple = Color(0xFF6554C0);
-  static const background = Color(0xFFF9F8FD);
-
-  final emailController = TextEditingController();
-  final passwordController = TextEditingController();
+  // Register ApiController and AuthController once in main.dart.
+  final authController = Get.find<AuthController>();
 
   bool hidePassword = true;
   bool rememberMe = true;
 
-  @override
-  void dispose() {
-    emailController.dispose();
-    passwordController.dispose();
-    super.dispose();
-  }
-
-  void showMessage(String message) {
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
-  }
-
-  void login() {
-    if (emailController.text.trim().isEmpty) {
-      showMessage('Please enter your email.');
-      return;
-    }
-
-    if (passwordController.text.isEmpty) {
-      showMessage('Please enter your password.');
-      return;
-    }
-
+  Future<void> login() async {
     FocusScope.of(context).unfocus();
-    // Call your login API here.
-    showMessage('Login is ready to connect to your API.');
+    await authController.login();
   }
 
-  InputDecoration fieldStyle(String hint, IconData icon, {Widget? suffix}) {
+  @override
+  Widget build(BuildContext context) {
+    final screenwidth = MediaQuery.of(context).size.width;
+    final screenheight = MediaQuery.of(context).size.height;
+
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(10),
       borderSide: const BorderSide(color: Color(0xFFE5E3EB)),
     );
 
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: const TextStyle(fontSize: 14, color: Colors.grey),
+    final fieldDecoration = InputDecoration(
       filled: true,
       fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(vertical: 16),
-      prefixIcon: Icon(icon, size: 20, color: Colors.black54),
-      suffixIcon: suffix,
+      hintStyle: const TextStyle(fontSize: 14, color: Colors.black54),
+      contentPadding: EdgeInsets.symmetric(vertical: screenwidth * 0.04),
       enabledBorder: border,
       focusedBorder: border.copyWith(
-        borderSide: const BorderSide(color: purple, width: 1.5),
+        borderSide: const BorderSide(color: Color(0xFF6554C0), width: 1.5),
       ),
     );
-  }
 
-  @override
-  Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: const Color(0xFFF9F8FD),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18),
+          padding: EdgeInsets.symmetric(horizontal: screenwidth * 0.045),
           child: Column(
             children: [
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.only(top: 44, bottom: 20),
+                  padding: EdgeInsets.only(
+                    top: screenheight * 0.05,
+                    bottom: 20,
+                  ),
                   children: [
                     Align(
                       alignment: Alignment.centerLeft,
                       child: Container(
-                        height: 64,
-                        width: 64,
+                        width: screenwidth * 0.16,
+                        height: screenwidth * 0.16,
+                        alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: purple,
+                          color: const Color(0xFF6554C0),
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(
-                              Icons.menu_book_rounded,
-                              color: Colors.white,
-                              size: 38,
-                            ),
-                            Container(
-                              width: 28,
-                              height: 3,
-                              color: const Color(0xFFFFC775),
-                            ),
-                          ],
+                        child: SvgPicture.asset(
+                          ImagesConstants.splashScreenImage,
+                          semanticsLabel: 'BookNest logo',
+                          width: screenwidth * 0.1,
+                          height: screenwidth * 0.1,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 24),
-                    const Text(
+                    SizedBox(height: screenheight * 0.028),
+
+                    Text(
                       'Welcome back',
                       style: TextStyle(
-                        fontSize: 26,
+                        fontSize: screenwidth * 0.065,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF201D30),
+                        color: const Color(0xFF201D30),
                       ),
                     ),
                     const Text(
                       'Log in to continue discovering books',
                       style: TextStyle(fontSize: 14, color: Colors.black54),
                     ),
-                    const SizedBox(height: 28),
+                    SizedBox(height: screenheight * 0.035),
+
+                    // Email
                     const Text('Email'),
                     const SizedBox(height: 8),
                     TextField(
-                      controller: emailController,
+                      controller: authController.emailController,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       autocorrect: false,
-                      decoration: fieldStyle(
-                        'Enter your email',
-                        Icons.email_outlined,
+                      decoration: fieldDecoration.copyWith(
+                        hintText: 'Enter your email',
+                        prefixIcon: const Icon(
+                          Icons.mail_outline,
+                          size: 20,
+                          color: Colors.black54,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),
+
+                    // Password
                     const Text('Password'),
                     const SizedBox(height: 8),
                     TextField(
-                      controller: passwordController,
+                      controller: authController.passwordController,
                       obscureText: hidePassword,
                       autocorrect: false,
                       enableSuggestions: false,
+                      textInputAction: TextInputAction.done,
                       onSubmitted: (_) => login(),
-                      decoration: fieldStyle(
-                        'Enter your password',
-                        Icons.lock_outline,
-                        suffix: IconButton(
-                          tooltip: hidePassword ? 'Show password' : 'Hide password',
+                      decoration: fieldDecoration.copyWith(
+                        hintText: 'Enter your password',
+                        prefixIcon: const Icon(
+                          Icons.lock_outline,
+                          size: 20,
+                          color: Colors.black54,
+                        ),
+                        suffixIcon: IconButton(
+                          tooltip: hidePassword
+                              ? 'Show password'
+                              : 'Hide password',
                           icon: Icon(
                             hidePassword
                                 ? Icons.visibility_outlined
@@ -170,13 +148,15 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                     ),
+
+                    // Remember Me currently applies only to this screen.
                     Row(
                       children: [
                         SizedBox(
                           width: 24,
                           child: Checkbox(
                             value: rememberMe,
-                            activeColor: purple,
+                            activeColor: const Color(0xFF6554C0),
                             semanticLabel: 'Remember Me',
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(4),
@@ -193,30 +173,49 @@ class _LoginScreenState extends State<LoginScreen> {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    ElevatedButton(
-                      onPressed: login,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: purple,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        minimumSize: const Size(0, 52),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+
+                    // Login
+                    Obx(
+                      () => ElevatedButton(
+                        onPressed: authController.isLoading.value
+                            ? null
+                            : login,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF6554C0),
+                          disabledBackgroundColor: const Color(0xFF6554C0),
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size(0, 52),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
-                      ),
-                      child: const Text(
-                        'Login',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        child: authController.isLoading.value
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2,
+                                  semanticsLabel: 'Logging in',
+                                ),
+                              )
+                            : const Text(
+                                'Login',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                       ),
                     ),
                   ],
                 ),
               ),
+
+              // Sign Up
               Padding(
-                padding: const EdgeInsets.only(bottom: 20),
+                padding: EdgeInsets.only(bottom: screenheight * 0.02),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -226,14 +225,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     TextButton(
                       onPressed: () {
-                       Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const SignUpScreen()),
-    );
-                      
+                        Get.to(() => const SignUpScreen());
                       },
                       style: TextButton.styleFrom(
-                        foregroundColor: purple,
+                        foregroundColor: const Color(0xFF6554C0),
                         padding: const EdgeInsets.symmetric(horizontal: 4),
                       ),
                       child: const Text(

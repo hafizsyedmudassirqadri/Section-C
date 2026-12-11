@@ -1,19 +1,20 @@
 import 'package:booknest_exam/views/splash_screen.dart';
 import 'package:flutter/material.dart';
 
+// Add these imports to main.dart.
+// Keep your existing Flutter and SplashScreen imports.
+import 'package:get/get.dart';
+import 'package:booknest_exam/controllers/api_controller.dart';
+import 'package:booknest_exam/controllers/auth_controller.dart';
+
 void main() {
-  runApp(const MainApp());
-}
+  WidgetsFlutterBinding.ensureInitialized();
 
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
+  Get.put(ApiController(), permanent: true);
+  Get.put(AuthController(), permanent: true);
 
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: SplashScreen(),
-      
-    );
-  }
+  runApp(const GetMaterialApp(
+    debugShowCheckedModeBanner: false,
+    home: SplashScreen(),
+  ));
 }

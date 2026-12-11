@@ -1,9 +1,26 @@
-import 'package:booknest_exam/views/login_screen.dart';
+import 'package:booknest_exam/constants/api_constants.dart';
+import 'package:booknest_exam/controllers/auth_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-class SignUpScreen extends StatelessWidget {
+class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
+
+  @override
+  State<SignUpScreen> createState() => _SignUpScreenState();
+}
+
+class _SignUpScreenState extends State<SignUpScreen> {
+  final authController = Get.find<AuthController>();
+
+  bool hidePassword = true;
+  bool hideConfirmPassword = true;
+
+  Future<void> signup() async {
+    FocusScope.of(context).unfocus();
+    await authController.signup(ApiConstants.signup);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,6 +93,7 @@ class SignUpScreen extends StatelessWidget {
                       Text('Full name', style: labelStyle),
                       SizedBox(height: screenheight * 0.007),
                       TextField(
+                        controller: authController.nameController,
                         style: inputStyle,
                         keyboardType: TextInputType.name,
                         textCapitalization: TextCapitalization.words,
@@ -94,6 +112,7 @@ class SignUpScreen extends StatelessWidget {
                       Text('Email', style: labelStyle),
                       SizedBox(height: screenheight * 0.007),
                       TextField(
+                        controller: authController.emailController,
                         style: inputStyle,
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
@@ -112,8 +131,9 @@ class SignUpScreen extends StatelessWidget {
                       Text('Password', style: labelStyle),
                       SizedBox(height: screenheight * 0.007),
                       TextField(
+                        controller: authController.passwordController,
                         style: inputStyle,
-                        obscureText: true,
+                        obscureText: hidePassword,
                         autocorrect: false,
                         enableSuggestions: false,
                         textInputAction: TextInputAction.next,
@@ -123,9 +143,21 @@ class SignUpScreen extends StatelessWidget {
                             Icons.lock_outline,
                             size: screenwidth * 0.05,
                           ),
-                          suffixIcon: Icon(
-                            Icons.visibility_outlined,
-                            size: screenwidth * 0.05,
+                          suffixIcon: IconButton(
+                            tooltip: hidePassword
+                                ? 'Show password'
+                                : 'Hide password',
+                            icon: Icon(
+                              hidePassword
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                              size: screenwidth * 0.05,
+                            ),
+                            onPressed: () {
+                              setState(() {
+                                hidePassword = !hidePassword;
+                              });
+                            },
                           ),
                         ),
                       ),
@@ -135,40 +167,73 @@ class SignUpScreen extends StatelessWidget {
                       Text('Confirm password', style: labelStyle),
                       SizedBox(height: screenheight * 0.007),
                       TextField(
+                        controller: authController.confirmPasswordController,
                         style: inputStyle,
-                        obscureText: true,
+                        obscureText: hideConfirmPassword,
                         autocorrect: false,
                         enableSuggestions: false,
                         textInputAction: TextInputAction.done,
+                        onSubmitted: (_) => signup(),
                         decoration: fieldDecoration.copyWith(
                           hintText: 'Re-enter your password',
                           prefixIcon: Icon(
                             Icons.lock_outline,
                             size: screenwidth * 0.05,
                           ),
-                          suffixIcon: Icon(
-                            Icons.visibility_outlined,
-                            size: screenwidth * 0.05,
+                          suffixIcon: IconButton(
+                            tooltip: hideConfirmPassword
+                                ? 'Show confirm password'
+                                : 'Hide confirm password',
+                            icon: Icon(
+                              hideConfirmPassword
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                              size: screenwidth * 0.05,
+                            ),
+                            onPressed: () {
+                              setState(() {
+                                hideConfirmPassword = !hideConfirmPassword;
+                              });
+                            },
                           ),
                         ),
                       ),
                       SizedBox(height: screenheight * 0.032),
 
-                      // Sign Up button
-                      Container(
+                      // Sign Up
+                      SizedBox(
                         width: double.infinity,
                         height: screenwidth * 0.135,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF6554C0),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          'Sign Up',
-                          style: GoogleFonts.poppins(
-                            fontSize: screenwidth * 0.042,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
+                        child: Obx(
+                          () => ElevatedButton(
+                            onPressed:
+                                authController.isLoading.value ? null : signup,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF6554C0),
+                              disabledBackgroundColor: const Color(0xFF6554C0),
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                            child: authController.isLoading.value
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2,
+                                      semanticsLabel: 'Creating account',
+                                    ),
+                                  )
+                                : Text(
+                                    'Sign Up',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: screenwidth * 0.042,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
                           ),
                         ),
                       ),
@@ -177,7 +242,7 @@ class SignUpScreen extends StatelessWidget {
                 ),
               ),
 
-              // Login footer
+              // Return to the LoginScreen that opened this screen.
               Padding(
                 padding: EdgeInsets.symmetric(vertical: screenheight * 0.035),
                 child: Row(
@@ -190,16 +255,8 @@ class SignUpScreen extends StatelessWidget {
                         color: const Color(0xFF737386),
                       ),
                     ),
-                    SizedBox(width: screenwidth * 0.012),
                     TextButton(
-                      onPressed: () {
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const LoginScreen(),
-                          ),
-                        );
-                      },
+                      onPressed: () => Navigator.pop(context),
                       child: Text(
                         'Login',
                         style: GoogleFonts.poppins(
